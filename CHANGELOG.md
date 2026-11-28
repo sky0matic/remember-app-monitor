@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/sky0matic/remember-app-monitor/compare/v1.0.1...v1.0.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* load on KWin 6.8 ([#4](https://github.com/sky0matic/remember-app-monitor/issues/4)) ([233a230](https://github.com/sky0matic/remember-app-monitor/commit/233a230eb95b2a4c66231b212bc341edf0ad7c42))
+
 ## [1.0.1](https://github.com/sky0matic/remember-app-monitor/compare/v1.0.0...v1.0.1) (2026-10-31)
 
 
