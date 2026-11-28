@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import QtQml
 import QtCore
 import Qt.labs.folderlistmodel
-import org.kde.kwin
+import org.kde.kwin as KW
 import org.kde.kirigami as Kirigami
 import "../code/logic.js" as Logic
 
@@ -45,7 +45,7 @@ ApplicationWindow {
         refreshSuggestions();
         monitorsRevision++;
         // center on the monitor that has focus
-        const area = Workspace.clientArea(KWin.MaximizeArea, Workspace.activeScreen, Workspace.currentDesktop);
+        const area = KW.Workspace.clientArea(KWin.MaximizeArea, KW.Workspace.activeScreen, KW.Workspace.currentDesktop);
         x = Math.round(area.x + (area.width - width) / 2);
         y = Math.round(area.y + (area.height - height) / 2);
         show();
@@ -63,7 +63,7 @@ ApplicationWindow {
 
     function refreshSuggestions() {
         const windows = [];
-        for (const w of Workspace.windows) {
+        for (const w of KW.Workspace.windows) {
             if (!w.normalWindow || w.skipTaskbar) continue;
             windows.push({ app: Logic.appIdOf(w.desktopFileName, w.resourceClass, w.resourceName), label: w.caption });
         }
@@ -75,7 +75,7 @@ ApplicationWindow {
 
     function pickWindow(row) {
         pickingRow = row;
-        const g = Workspace.virtualScreenGeometry;
+        const g = KW.Workspace.virtualScreenGeometry;
         pickOverlay.x = g.x;
         pickOverlay.y = g.y;
         pickOverlay.width = g.width;
@@ -89,7 +89,7 @@ ApplicationWindow {
         pickOverlay.hide();
         if (pos && pickingRow >= 0 && pickingRow < draft.count) {
             // topmost app window under the click; KWin's own windows (like this one) have no class
-            const target = Workspace.windowAt(pos, 10).find(w => w.normalWindow
+            const target = KW.Workspace.windowAt(pos, 10).find(w => w.normalWindow
                 && Logic.appIdOf(w.desktopFileName, w.resourceClass, w.resourceName));
             if (target) {
                 refreshSuggestions();
@@ -106,8 +106,8 @@ ApplicationWindow {
             const m = controller.rememberedMonitor(draft.get(i).app);
             if (m) remembered.push(m);
         }
-        const ambiguous = Logic.ambiguousModels(remembered, Workspace.screens);
-        const d = Logic.describeMonitor(id, Workspace.screens, Workspace.screenOrder, controller.seen, ambiguous);
+        const ambiguous = Logic.ambiguousModels(remembered, KW.Workspace.screens);
+        const d = Logic.describeMonitor(id, KW.Workspace.screens, KW.Workspace.screenOrder, controller.seen, ambiguous);
         let text = d.name + " · ";
         if (d.connected) text += d.position;
         else if (d.lastSeen) text += "last seen " + Qt.formatDate(new Date(d.lastSeen), Locale.ShortFormat);

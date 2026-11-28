@@ -1,6 +1,6 @@
 import QtQuick
 import QtCore
-import org.kde.kwin
+import org.kde.kwin as KW
 import "../code/logic.js" as Logic
 
 // Opens configured apps on the monitor they were last moved to (identified by
@@ -69,14 +69,14 @@ Item {
     function upgradeMonitorIds() {
         for (const entry of Logic.mergeApps(apps, manualApps())) {
             const saved = rememberedMonitor(entry.app);
-            const upgraded = Logic.upgradeMonitorId(saved, Workspace.screens);
+            const upgraded = Logic.upgradeMonitorId(saved, KW.Workspace.screens);
             if (upgraded !== saved) setRememberedMonitor(entry.app, upgraded);
         }
     }
 
     function updateSeen() {
         upgradeMonitorIds();
-        const current = Workspace.screens.map(o => Logic.monitorId(o));
+        const current = KW.Workspace.screens.map(o => Logic.monitorId(o));
         seen = Logic.updateSeen(seen, connectedIds, current, Date.now());
         connectedIds = current;
         store.setValue("_seen", JSON.stringify(seen));
@@ -84,14 +84,14 @@ Item {
     }
 
     function applySection(w, output, section) {
-        if (w.output !== output) Workspace.sendClientToScreen(w, output);
+        if (w.output !== output) KW.Workspace.sendClientToScreen(w, output);
         if (section === "keep") return;
         if (section === "maximized") {
             w.setMaximize(true, true);
             return;
         }
         w.setMaximize(false, false);
-        const area = Workspace.clientArea(KWin.MaximizeArea, output, Workspace.currentDesktop);
+        const area = KW.Workspace.clientArea(KWin.MaximizeArea, output, KW.Workspace.currentDesktop);
         const g = Logic.sectionGeometry(section, area, w.frameGeometry);
         if (g) w.frameGeometry = Qt.rect(g.x, g.y, g.width, g.height);
     }
@@ -108,7 +108,7 @@ Item {
         const openedAt = Date.now();
 
         const saved = rememberedMonitor(entry.app);
-        const plan = Logic.planPlacement(saved, Workspace.screens, Workspace.screenOrder);
+        const plan = Logic.planPlacement(saved, KW.Workspace.screens, KW.Workspace.screenOrder);
         if (plan.kind === "section") {
             // upgrade ids saved without a serial number
             const id = Logic.monitorId(plan.output);
@@ -119,7 +119,7 @@ Item {
                     applySection(w, plan.output, entry.section);
             });
         } else if (plan.output && w.output !== plan.output) {
-            Workspace.sendClientToScreen(w, plan.output);
+            KW.Workspace.sendClientToScreen(w, plan.output);
         }
 
         track(w, entry.app, openedAt);
@@ -149,7 +149,7 @@ Item {
     // Follows windows of listed apps that were already open (when the script starts or
     // an app is added to the list)
     function trackOpenWindows() {
-        for (const w of Workspace.windows) {
+        for (const w of KW.Workspace.windows) {
             const entry = appEntry(w);
             if (entry) track(w, entry.app, 0);
         }
@@ -194,7 +194,7 @@ Item {
         SettingsWindow {}
     }
 
-    ShortcutHandler {
+    KW.ShortcutHandler {
         name: "Remember App Monitor: Settings"
         text: "Remember App Monitor: Open Settings"
         sequence: "Meta+Ctrl+M"
@@ -202,7 +202,7 @@ Item {
     }
 
     Connections {
-        target: Workspace
+        target: KW.Workspace
         function onWindowAdded(w) { root.handle(w); }
         function onWindowRemoved(w) { root.windowClosed(w); }
         function onScreensChanged() {
